@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kapsamlı Bilim Platformu | Muhammet Gölpınar</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Poppins:wght@400;600;700&family=Roboto+Mono:wght@700&display=swap" rel="stylesheet">
+    <style>
+        /* --- GENEL PLATFORM STİLLERİ --- */
+        :root {
+            --primary-color: #007bff; --secondary-color: #28a745; --danger-color: #dc3545; --info-color: #17a2b8;
+            --text-color: #212121; --muted-text-color: #6c757d; --bg-color: #f8f9fa; --container-bg: #ffffff;
+            --sidebar-bg: #1e293b; --sidebar-text: #cbd5e1; --sidebar-hover-bg: #334155; --sidebar-active-bg: #007bff;
+            --border-color-light: #e9ecef; --border-color-dark: #dee2e6;
+            --surface-alt-bg: #f8f9fa;
+        }
+        html { scroll-behavior: smooth; }
+        body { font-family: 'Nunito', sans-serif; background-color: var(--bg-color); color: var(--text-color); margin: 0; padding: 0; }
+        body.modal-open { overflow: hidden; }
+        .hidden { display: none !important; }
+        #welcome-screen { display: flex; justify-content: center; align-items: center; min-height: 100vh; background-image: linear-gradient(45deg, #005c97, #363795); transition: opacity 0.5s ease-out; }
+        .welcome-box { background-color: var(--container-bg); padding: 40px; border-radius: 15px; box-shadow: 0 10px 30px rgba(0,0,0,0.2); text-align: center; max-width: 500px; width: 90%; }
+        .welcome-box h1 { color: var(--primary-color); border-bottom: 2px solid var(--border-color-light); padding-bottom: 15px; font-size: 2em; margin-bottom: 10px; font-weight: 800; }
+        .welcome-box h1 i { color: var(--primary-color); }
+        .welcome-box p { color: var(--muted-text-color); margin-bottom: 25px; }
+        #name-input { width: 100%; padding: 15px; font-size: 1.2em; margin-bottom: 10px; box-sizing: border-box; }
+        #continue-btn { width: 100%; padding: 15px; font-size: 1.2em; background-color: var(--secondary-color); color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: 700; }
+        .hata-mesaji { color: var(--danger-color); font-size: 13px; font-weight: bold; margin-top: 5px; min-height: 15px; text-align: center; }
+        .app-layout { display: flex; min-height: 100vh; }
+        .sidebar { width: 260px; background-color: var(--sidebar-bg); color: var(--sidebar-text); display: flex; flex-direction: column; padding: 20px 0; transition: transform 0.3s ease-in-out; position: fixed; top: 0; left: 0; height: 100%; z-index: 1001; }
+        .sidebar-header { padding: 0 20px 20px 20px; text-align: center; border-bottom: 1px solid #475569; }
+        .sidebar-header h1 { color: #f1f5f9; font-size: 1.5em; margin: 0; border: none; font-weight: 800; }
+        .sidebar-header h1 i { color: var(--primary-color); }
+        .sidebar-nav { flex-grow: 1; margin-top: 20px; }
+        .nav-btn { display: flex; align-items: center; gap: 15px; width: 100%; padding: 15px 25px; border: none; background-color: transparent; color: var(--sidebar-text); font-size: 1em; text-align: left; cursor: pointer; transition: background-color 0.2s, color 0.2s; font-weight: 600; }
+        .nav-btn i { width: 20px; text-align: center; }
+        .nav-btn:hover { background-color: var(--sidebar-hover-bg); color: #f8fafc; }
+        .nav-btn.active { background-color: var(--sidebar-active-bg); color: white; font-weight: 700; }
+        .sidebar-nav > .nav-btn { border-bottom: 1px solid #334155; }
+        .sidebar-nav > button:last-of-type { border-bottom: none; }
+        .sidebar-footer { padding: 20px; text-align: center; font-size: 0.8em; color: #64748b; margin-top: auto; }
+        .main-content { margin-left: 260px; flex-grow: 1; padding: 30px; transition: margin-left 0.3s ease-in-out; position: relative; }
+        .program-container { background-color: var(--container-bg); padding: 30px; border-radius: 12px; box-shadow: 0 8px 24px rgba(0,0,0,0.05); }
+        .fade-in { animation: fadeIn 0.5s ease-in; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        .mobile-header { display: none; }
+        .menu-toggle { justify-content: space-between; align-items: center; }
+        .toggle-main-content { display: flex; align-items: center; gap: 15px; pointer-events: none; }
+        .toggle-icon { transition: transform 0.3s ease-out; pointer-events: none; }
+        .menu-toggle.open .toggle-icon { transform: rotate(180deg); }
+        .submenu-container { max-height: 0; overflow: hidden; transition: max-height 0.35s ease-out; background-color: #111827; }
+        .submenu-container.open { max-height: 350px; }
+        .submenu-btn { padding-left: 45px !important; }
+        .session-timer { position: absolute; top: 30px; right: 30px; background-color: var(--surface-alt-bg); padding: 8px 15px; border-radius: 20px; font-size: 0.9em; color: var(--muted-text-color); border: 1px solid var(--border-color-light); box-shadow: 0 2px 5px rgba(0,0,0,0.05); display: flex; align-items: center; gap: 8px; z-index: 999; }
+        @media (max-width: 992px) { .sidebar { transform: translateX(-100%); } .sidebar.open { transform: translateX(0); box-shadow: 5px 0 15px rgba(0,0,0,0.2); } .main-content { margin-left: 0; padding: 0; } .program-container { border-radius: 0; padding: 20px; } .mobile-header { display: flex; justify-content: space-between; align-items: center; padding: 15px; background-color: var(--sidebar-bg); color: white; position: sticky; top: 0; z-index: 1000; } .mobile-header h1 { font-size: 1.2em; margin: 0; border: none; } .menu-toggle-btn { font-size: 1.5em; background: none; border: none; color: white; cursor: pointer; } .session-timer { display: none; } }
+        h1, h2, h3 { text-align: center; border-bottom: 2px solid var(--border-color-light); padding-bottom: 10px; margin: 0 0 25px 0; font-weight: 800; }
+        .program-container h1 { color: var(--primary-color); font-size: 2em; }
+        h2 { color: var(--text-color); font-size: 1.5em; font-weight: 700; }
+        h3 { font-size: 1.2em; color: var(--muted-text-color); border-bottom: none; text-align: left; font-weight: 700; }
+        .info-block { background-color: var(--surface-alt-bg); padding: 20px; border-radius: 8px; margin-bottom: 30px; border: 1px solid var(--border-color-light); }
+        .info-block p { color: var(--muted-text-color); margin-top: 0; }
+        .info-block ul { list-style: none; padding-left: 0; margin: 0; color: var(--muted-text-color); }
+        .info-block li { position: relative; padding-left: 20px; margin-bottom: 8px; }
+        .info-block li::before { content: '•'; color: var(--primary-color); font-weight: bold; position: absolute; left: 0; }
+        label { font-weight: 700; margin-bottom: 8px; color: var(--text-color); }
+        input[type="text"], select { width: 100%; padding: 12px; border: 1px solid var(--border-color-dark); border-radius: 6px; font-size: 16px; box-sizing: border-box; background-color: var(--container-bg); color: var(--text-color); }
+        button.hesapla-btn { background-color: var(--secondary-color); color: white; padding: 15px 20px; border: none; border-radius: 6px; font-size: 18px; font-weight: 700; cursor: pointer; width: 100%; }
+        .sonuc-alani { margin-top: 30px; padding-top: 20px; border-top: 2px solid var(--border-color-light); }
+        .sonuc-detay { background-color: var(--surface-alt-bg); padding: 15px; border-radius: 6px; margin-top: 10px; border: 1px solid var(--border-color-light); color: var(--text-color); }
+        .sonuc-detay ul { list-style-type: none; padding: 0; margin: 0; }
+        .sonuc-detay ul li { margin-bottom: 8px; }
+        .sonuc-detay ul li b { color: var(--primary-color); }
+        .punnett-karesi { display: grid; border: 2px solid var(--text-color); margin: 20px auto; }
+        .punnett-karesi.mono { grid-template-columns: repeat(3, 1fr); max-width: 300px; }
+        .punnett-karesi.di { grid-template-columns: repeat(5, 1fr); max-width: 450px; }
+        .kare-hucre { display: flex; justify-content: center; align-items: center; font-size: 20px; height: 60px; border: 1px solid var(--border-color-dark); font-family: 'Courier New', Courier, monospace; }
+        .kare-baslik { background-color: var(--surface-alt-bg); font-weight: 700; }
+        .input-bolumu, .ebeveynler-bolumu { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 25px; }
+        .color-config { display: flex; justify-content: space-around; gap: 20px; margin-bottom: 25px; padding: 20px; border-radius: 8px; background-color: var(--surface-alt-bg); border: 1px solid var(--border-color-light); }
+        .color-config-group { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+        .color-config-group input[type="color"] { width: 50px; height: 50px; border: none; padding: 0; cursor: pointer; background: none; }
+        .genotip-secimi { display: flex; gap: 10px; }
+        .genotip-btn { flex-grow: 1; padding: 12px 10px; border: 2px solid var(--border-color-dark); border-radius: 6px; font-size: 18px; font-weight: bold; background-color: var(--surface-alt-bg); color: var(--text-color); cursor: pointer; }
+        .genotip-btn.secili { background-color: var(--primary-color); color: white; border-color: var(--primary-color); }
+        .fenotip-container { display: flex; justify-content: space-around; align-items: center; flex-wrap: wrap; gap: 20px; padding: 20px 0; }
+        .eye { width: 100px; height: 100px; background-color: #ffffff; border-radius: 50%; border: 2px solid #cccccc; display: flex; justify-content: center; align-items: center; position: relative; overflow: hidden; box-shadow: inset 0 0 10px rgba(0,0,0,0.2); }
+        .iris { width: 70%; height: 70%; border-radius: 50%; display: flex; justify-content: center; align-items: center; transition: background-color 0.3s; }
+        .pupil { width: 35%; height: 35%; background-color: #000000; border-radius: 50%; position: relative; box-shadow: 0 0 5px rgba(0,0,0,0.5); }
+        .pupil::after { content: ''; position: absolute; top: 15%; left: 15%; width: 25%; height: 25%; background: radial-gradient(circle, rgba(255,255,255,0.7) 0%, rgba(255,255,255,0) 70%); border-radius: 50%; }
+        #kan_sonucTablosu { width: 100%; border-collapse: collapse; margin-top: 20px; text-align: center; }
+        #kan_sonucTablosu th, #kan_sonucTablosu td { border: 1px solid var(--border-color-dark); padding: 12px; }
+        #kan_sonucTablosu thead tr { background-color: var(--primary-color); color: white; }
+        #kan_sonucTablosu tbody tr:nth-child(even) { background-color: var(--surface-alt-bg); }
+        #kan_hesaplaBtn { background-color: #d9006c; }
+        .uyari-kutusu { padding: 15px; border-radius: 5px; margin-bottom: 20px; border-left: 5px solid; background-color: rgba(220, 53, 69, 0.1); border-color: var(--danger-color); color: var(--danger-color); }
+        #toTopBtn { display: none; position: fixed; bottom: 20px; right: 30px; z-index: 99; border: none; outline: none; background-color: var(--primary-color); color: white; cursor: pointer; width: 50px; height: 50px; border-radius: 50%; font-size: 20px; }
+        .main-footer { padding: 30px 20px; text-align: center; }
+        .closing-message { font-size: 1.8em; font-weight: 800; color: var(--primary-color); }
+        #ureme-app h1 { color: var(--primary-color); }
+        .reproduction-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 25px; }
+        .reproduction-card { border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.08); overflow: hidden; border: 1px solid var(--border-color-dark); display: flex; flex-direction: column; cursor: pointer; transition: transform 0.3s ease, box-shadow 0.3s ease; }
+        .reproduction-card:hover { transform: translateY(-10px); box-shadow: 0 8px 25px rgba(0,0,0,0.15); }
+        .reproduction-card img { width: 100%; height: 200px; object-fit: contain; padding: 10px; box-sizing: border-box; }
+        .reproduction-card .card-content { padding: 20px; flex-grow: 1; }
+        .reproduction-card .card-content h3 { font-size: 1.4em; color: var(--primary-color); margin: 0; display: flex; align-items: center; text-align: left; border: none; }
+        .modal { display: none; position: fixed; z-index: 1002; left: 0; top: 0; width: 100%; height: 100%; overflow: auto; background-color: rgba(0,0,0,0.7); }
+        .modal-content { background-color: var(--container-bg); margin: 5% auto; padding: 30px; border-radius: 10px; width: 90%; max-width: 800px; position: relative; }
+        .close-btn { color: #aaa; position: absolute; top: 10px; right: 25px; font-size: 2.5em; font-weight: bold; cursor: pointer; }
+        #modal-image { width: 100%; max-height: 350px; object-fit: contain; border-radius: 8px; margin-bottom: 20px; background-color: white; }
+        #modal-title { font-size: 2em; color: var(--primary-color); margin: 0 0 15px 0; }
+        #modal-details { font-size: 1.05em; line-height: 1.8; }
+        @media (max-width: 768px) { .input-bolumu, .ebeveynler-bolumu { grid-template-columns: 1fr; } }
+        /* --- BEYAZ TAHTA STİLLERİ --- */
+        #beyaz-tahta-app { padding: 0 !important; height: calc(100vh - 60px); position: relative; overflow: hidden; background-color: #e9eef2; }
+        @media (max-width: 992px) { #beyaz-tahta-app { height: calc(100vh - 58px); } }
+        #beyaz-tahta-app .tahta-canvas-container { position: relative; width: 100%; height: 100%; }
+        #beyaz-tahta-app .backgroundCanvas, #beyaz-tahta-app .drawingCanvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
+        #beyaz-tahta-app .backgroundCanvas { z-index: 1; }
+        #beyaz-tahta-app .drawingCanvas { z-index: 5; cursor: default; }
+        #beyaz-tahta-app .side-panel-container { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; position: fixed; left: 0; top: 50%; transform: translateY(-50%); display: flex; align-items: center; z-index: 100; transition: left 0.4s cubic-bezier(0.25, 1, 0.5, 1); }
+        #beyaz-tahta-app .side-panel { background: #f8f9fa; padding: 25px; border-radius: 0 18px 18px 0; box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1); border: 1px solid rgba(255,255,255,0.8); border-left: none; display: flex; flex-direction: column; gap: 30px; width: 240px; max-height: 90vh; overflow-y: auto; }
+        #beyaz-tahta-app .tool-section { padding-bottom: 25px; border-bottom: 1px solid #dee2e6; }
+        #beyaz-tahta-app .tool-section:last-child { border-bottom: none; padding-bottom: 0; }
+        #beyaz-tahta-app .tool-section h4 { margin: 0 0 18px 0; color: #6c7a89; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 1px; border:none; text-align:left; padding:0; }
+        #beyaz-tahta-app .button-group, #beyaz-tahta-app .tool-dropdown-container { display: flex; flex-direction: column; gap: 10px; }
+        #beyaz-tahta-app .tool-section button { width: 100%; flex-basis: 100%; padding: 12px 15px; border: 1px solid #dee2e6; background-color: #fff; border-radius: 10px; cursor: pointer; font-size: 14px; font-weight: 500; color: #1d2b3a; transition: all 0.2s ease-in-out; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+        #beyaz-tahta-app .tool-section button svg { width: 20px; height: 20px; stroke-width: 1.5; color: #6c7a89; }
+        #beyaz-tahta-app .tool-section button:hover { background-color: #f1f3f5; border-color: #ced4da; }
+        #beyaz-tahta-app .tool-section button.active { background-color: #007aff; color: white; border-color: #007aff; }
+        #beyaz-tahta-app .tool-section button.active svg { color: white; }
+        #beyaz-tahta-app .tool-section button:disabled { opacity: 0.5; cursor: not-allowed; background-color: #f8f9fa; }
+        #beyaz-tahta-app .tool-dropdown { position: relative; width: 100%; }
+        #beyaz-tahta-app .sub-tools { display: none; position: absolute; top: 105%; left: 0; width: 100%; background-color: #fff; border-radius: 8px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); z-index: 110; padding: 8px; box-sizing: border-box; border: 1px solid #dee2e6; }
+        #beyaz-tahta-app .sub-tools.open { display: block; }
+        #beyaz-tahta-app .sub-tools button { justify-content: flex-start; }
+        #beyaz-tahta-app .color-palette { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+        #beyaz-tahta-app .color-swatch { width: 28px; height: 28px; border-radius: 50%; cursor: pointer; border: 3px solid transparent; transition: all 0.2s ease; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+        #beyaz-tahta-app .color-swatch.active { border-color: #007aff; transform: scale(1.1); }
+        #beyaz-tahta-app #customColorPicker { width: 34px; height: 34px; border: none; padding: 0; background: none; cursor: pointer; }
+        #beyaz-tahta-app #customColorPicker::-webkit-color-swatch { border-radius: 50%; border: 2px solid #dee2e6; }
+        #beyaz-tahta-app .width-controls { display: flex; align-items: center; gap: 15px; }
+        #beyaz-tahta-app .pen-width-preview { display: block; background-color: #1d2b3a; border-radius: 50%; transition: width 0.1s ease, height 0.1s ease, background-color 0.3s; }
+        #beyaz-tahta-app input[type="range"] { -webkit-appearance: none; appearance: none; width: 100%; height: 5px; background: #e1e6ec; border-radius: 5px; outline: none; }
+        #beyaz-tahta-app input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 18px; height: 18px; background: #fff; border-radius: 50%; cursor: pointer; border: 3px solid #007aff; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+        #beyaz-tahta-app .panel-toggle-btn { background-color: #007aff; color: white; width: 30px; height: 60px; display: flex; justify-content: center; align-items: center; cursor: pointer; font-size: 24px; font-weight: bold; border-radius: 0 10px 10px 0; user-select: none; }
+        #beyaz-tahta-app .side-panel-container.collapsed { left: calc(-1 * 240px - 50px); }
+        #beyaz-tahta-app #imageLoader { display: none; }
+        #beyaz-tahta-app .page-controls { display: flex; justify-content: space-between; align-items: center; }
+        #beyaz-tahta-app .page-controls button { flex-basis: auto; width: 40px; padding: 10px; justify-content: center; }
+        #beyaz-tahta-app #pageIndicator { font-size: 14px; font-weight: 500; color: #6c7a89; }
+        /* --- pH SİMÜLASYONU STİLLERİ --- */
+        #kimya-ph-app .info-section { background-color: var(--container-bg); padding: 30px; border-radius: 20px; box-shadow: 0 15px 50px rgba(44, 62, 80, 0.1); line-height: 1.7; }
+        #kimya-ph-app .info-section h1 { font-family: 'Poppins', sans-serif; font-size: 2em; margin: 0 0 10px 0; color: var(--text-color); border-bottom: 2px solid var(--info-color); padding-bottom: 10px; }
+        #kimya-ph-app .info-section h4 { font-family: 'Poppins', sans-serif; font-size: 1.3em; margin: 25px 0 10px 0; }
+        #kimya-ph-app .info-section h4:nth-of-type(1) { color: var(--info-color); }
+        #kimya-ph-app .info-section h4:nth-of-type(2) { color: #e74c3c; }
+        #kimya-ph-app .info-section h4:nth-of-type(3) { color: #9b59b6; }
+        #kimya-ph-app .info-section h4:nth-of-type(4) { color: #3498db; }
+        #kimya-ph-app .info-section code { background-color: var(--surface-alt-bg); padding: 2px 6px; border-radius: 4px; font-family: 'Roboto Mono', monospace; color: var(--info-color); }
+        #kimya-ph-app .lab-container { display: grid; grid-template-columns: 400px 1fr; gap: 30px; width: 100%; background-color: var(--container-bg); padding: 30px; border-radius: 20px; box-shadow: 0 15px 50px rgba(44, 62, 80, 0.1); font-family: 'Poppins', sans-serif; box-sizing: border-box; }
+        #kimya-ph-app .control-panel, #kimya-ph-app .visual-area { display: flex; flex-direction: column; gap: 20px; }
+        #kimya-ph-app .control-group { background-color: var(--surface-alt-bg); padding: 20px; border: 1px solid var(--border-color-light); border-radius: 16px; }
+        #kimya-ph-app h2, #kimya-ph-app h3 { font-family: 'Poppins', sans-serif; }
+        #kimya-ph-app .ph-poh-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 15px; }
+        #kimya-ph-app .display-box { padding: 10px; border-radius: 8px; text-align: center; border: 1px solid var(--border-color-dark); }
+        #kimya-ph-app .display-box label, #kimya-ph-app .control-group > div > label { font-family: 'Poppins', sans-serif; font-weight: 600; font-size: 0.9em; color: var(--muted-text-color); display: block; margin-bottom: 8px; }
+        #kimya-ph-app .display-box .value { font-family: 'Roboto Mono', monospace; font-size: 1.8em; font-weight: 700; }
+        #kimya-ph-app #pohDisplay .value { color: #9b59b6; }
+        #kimya-ph-app input[type="range"], #kimya-ph-app select, #kimya-ph-app button { width: 100%; cursor: pointer; }
+        #kimya-ph-app select, #kimya-ph-app button { padding: 10px; border-radius: 8px; border: 1px solid var(--border-color-dark); background-color: var(--container-bg); color: var(--text-color); font-family: 'Poppins', sans-serif;}
+        #kimya-ph-app #resetBtn { background-color: var(--info-color); }
+        #kimya-ph-app .titration-setup { display: flex; justify-content: center; align-items: flex-start; gap: 40px; position: relative; padding-top: 150px; margin-bottom: 20px; }
+        #kimya-ph-app .burette-container { position: absolute; top: 0; width: 60px; height: 160px; cursor: pointer; display: flex; flex-direction: column; align-items: center; }
+        #kimya-ph-app .burette-container.acid { left: 50%; transform: translateX(-130%); }
+        #kimya-ph-app .burette-container.base { right: 50%; transform: translateX(130%); }
+        #kimya-ph-app .burette-body { width: 20px; height: 120px; border: 3px solid var(--muted-text-color); border-bottom: none; border-radius: 10px 10px 0 0; background-color: var(--surface-alt-bg); }
+        #kimya-ph-app .burette-tip { width: 0; height: 0; border-left: 8px solid transparent; border-right: 8px solid transparent; border-top: 12px solid var(--muted-text-color); }
+        #kimya-ph-app .burette-label { font-size: 0.8em; font-weight: 600; margin-top: 5px; }
+        #kimya-ph-app .drop { position: absolute; top: 130px; width: 12px; height: 12px; border-radius: 50%; opacity: 0; z-index: 10; }
+        @keyframes ph-drop-fall { 0% { transform: translateY(0); opacity: 1; } 100% { transform: translateY(100px); opacity: 0; } }
+        #kimya-ph-app .beaker-display { text-align: center; }
+        #kimya-ph-app .main-beaker { max-width: 250px; height: 300px; position: relative; margin: 0 auto; }
+        #kimya-ph-app .beaker-glass { width: 100%; height: 100%; border: 6px solid var(--muted-text-color); border-top: none; border-radius: 0 0 30px 30px; position: relative; overflow: hidden; background-color: var(--surface-alt-bg); }
+        #kimya-ph-app .liquid { position: absolute; bottom: 0; left: 0; width: 100%; height: 80%; transition: background-color 0.4s ease; }
+        #kimya-ph-app .ions-container { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; }
+        #kimya-ph-app .ion { position: absolute; width: 22px; height: 22px; border-radius: 50%; opacity: 0; animation: ph-float 4s ease-in-out infinite, ph-fade-in 0.5s forwards; display: flex; justify-content: center; align-items: center; color: white; font-size: 0.8em; font-weight: bold; box-shadow: 0 0 5px rgba(0,0,0,0.3); }
+        #kimya-ph-app .h-ion { background-color: #e74c3c; }
+        #kimya-ph-app .oh-ion { background-color: #3498db; }
+        @keyframes ph-float { 0% { transform: translateY(0); } 50% { transform: translateY(-15px); } 100% { translateY(0); } }
+        @keyframes ph-fade-in { to { opacity: 0.85; } }
+        #kimya-ph-app .beaker-ph-label { position: absolute; top: 45%; left: 50%; transform: translate(-50%, -50%); font-family: 'Roboto Mono', monospace; font-size: 3.5em; color: rgba(0,0,0,0.15); text-shadow: 0 0 10px white; }
+        #kimya-ph-app #ion-count-display { font-family: 'Roboto Mono', monospace; font-weight: 700; margin-top: 10px; padding: 8px; border-radius: 8px; border: 1px solid var(--border-color-dark); }
+        @media (max-width: 1200px) { #kimya-ph-app .lab-container { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+
+    <div id="welcome-screen">
+        <div class="welcome-box">
+            <h1><i class="fas fa-atom"></i> Bilim Platformu</h1>
+            <p>Başlamak için lütfen adınızı ve soyadınızı girin.</p>
+            <input type="text" id="name-input" placeholder="Ad Soyad">
+            <div class="hata-mesaji" id="name-error"></div>
+            <button id="continue-btn">Devam Et</button>
+        </div>
+    </div>
+
+    <div class="app-layout hidden" id="app-layout">
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header"><h1><i class="fas fa-atom"></i> Bilim Platformu</h1></div>
+            <nav class="sidebar-nav">
+                <button class="nav-btn active" data-target="anasayfa-app"><i class="fas fa-home"></i> Ana Sayfa</button>
+                <button class="nav-btn menu-toggle"><div class="toggle-main-content"><i class="fas fa-dna"></i><span>Biyoloji</span></div><i class="fas fa-chevron-down toggle-icon"></i></button>
+                <div class="submenu-container">
+                    <button class="nav-btn submenu-btn" data-target="monohibrit-app"><i class="fas fa-leaf"></i> Monohibrit</button>
+                    <button class="nav-btn submenu-btn" data-target="dihibrit-app"><i class="fas fa-seedling"></i> Dihibrit</button>
+                    <button class="nav-btn submenu-btn" data-target="kangrubu-app"><i class="fas fa-tint"></i> Kan Grubu</button>
+                    <button class="nav-btn submenu-btn" data-target="gozrengi-app"><i class="fas fa-eye"></i> Göz Rengi</button>
+                    <button class="nav-btn submenu-btn" data-target="ureme-app"><i class="fas fa-sitemap"></i> Üreme Sistemleri</button>
+                </div>
+                <button class="nav-btn menu-toggle"><div class="toggle-main-content"><i class="fas fa-flask"></i><span>Kimya</span></div><i class="fas fa-chevron-down toggle-icon"></i></button>
+                <div class="submenu-container">
+                    <button class="nav-btn submenu-btn" data-target="kimya-ph-app"><i class="fas fa-vial"></i> pH Değeri</button>
+                </div>
+                <button class="nav-btn" data-target="beyaz-tahta-app"><i class="fas fa-chalkboard-teacher"></i> Beyaz Tahta</button>
+            </nav>
+            <div class="sidebar-footer"><p id="copyright-footer" style="margin-top: 5px;">&copy; 2025 Muhammet Gölpınar</p></div>
+        </aside>
+        
+        <main class="main-content">
+            <header class="mobile-header">
+                <button class="menu-toggle-btn" id="menu-toggle-btn"><i class="fas fa-bars"></i></button>
+                <h1>Bilim Platformu</h1>
+                <div style="width: 24px;"></div>
+            </header>
+            <div id="session-timer-container" class="session-timer"></div>
+            
+            <div id="anasayfa-app" class="program-container"><h1>Hoş Geldin <span id="anasayfa-kullanici-adi"></span></h1><div class="info-block"><p>Bu platform, biyoloji ve kimyanın temel konularını interaktif bir şekilde öğrenmeniz için tasarlanmıştır.</p><p><strong>Platformda Neler Var?</strong></p><ul><li><strong>Genetik Hesaplayıcılar:</strong> Monohibrit, dihibrit, kan grubu ve göz rengi kalıtımı gibi konularda çaprazlama sonuçlarını anında görün.</li><li><strong>İnteraktif Kimya Simülasyonu:</strong> pH ve titrasyon gibi temel kimya konularını sanal bir laboratuvarda deneyimleyin.</li><li><strong>Beyaz Tahta:</strong> Not almak, çizim yapmak ve öğrendiklerinizi pekiştirmek için serbest bir çalışma alanı.</li></ul><p style="margin-top:20px; text-align:center;">Soldaki menüyü kullanarak keşfetmeye başlayabilirsiniz!</p></div></div>
+            <div id="monohibrit-app" class="program-container hidden"><h1>Monohibrit Çaprazlama</h1><div class="info-block"><p>Bu araç, tek bir karakterin kalıtımını inceler ve Mendel'in temel prensiplerine dayanır.</p><ul><li><strong>Genotip:</strong> Canlının genetik yapısıdır (örn: AA, Aa).</li><li><strong>Fenotip:</strong> Genetik yapının dışa yansıyan görünüşüdür (örn: Sarı Tohum).</li><li><strong>Ayrılma Yasası:</strong> Gamet oluşumu sırasında, bir karaktere ait alel çifti birbirinden ayrılarak farklı gametlere gider.</li></ul></div><h2>Ebeveyn Bilgileri</h2><div class="input-bolumu"><div class="input-grup"><label for="mono_dominantAllele">Baskın Alel</label><input type="text" id="mono_dominantAllele" value="S" maxlength="1"></div><div class="input-grup"><label for="mono_dominantPhenotype">Baskın Fenotip</label><input type="text" id="mono_dominantPhenotype" value="Sarı Tohum"></div><div class="input-grup"><label for="mono_recessiveAllele">Çekinik Alel</label><input type="text" id="mono_recessiveAllele" value="s" maxlength="1"></div><div class="input-grup"><label for="mono_recessivePhenotype">Çekinik Fenotip</label><input type="text" id="mono_recessivePhenotype" value="Yeşil Tohum"></div></div><div class="input-bolumu"><div class="input-grup"><label for="mono_ebeveyn1">1. Ebeveyn</label><input type="text" id="mono_ebeveyn1" value="Ss" maxlength="2" onblur="formatlaGenotip(this, 'mono_dominantAllele', 'mono_recessiveAllele')"><div class="hata-mesaji" id="mono_ebeveyn1_hata"></div></div><div class="input-grup"><label for="mono_ebeveyn2">2. Ebeveyn</label><input type="text" id="mono_ebeveyn2" value="Ss" maxlength="2" onblur="formatlaGenotip(this, 'mono_dominantAllele', 'mono_recessiveAllele')"><div class="hata-mesaji" id="mono_ebeveyn2_hata"></div></div></div><button class="hesapla-btn" id="mono_hesaplaBtn" onclick="hesaplaMonohibrit()">Çaprazla!</button><div id="mono_sonucAlani" class="sonuc-alani hidden"></div></div>
+            <div id="dihibrit-app" class="program-container hidden"><h1>Dihibrit Çaprazlama</h1><div class="info-block"><p>Bu araç, iki farklı karakterin kalıtımını aynı anda inceler.</p><ul><li><strong>Bağımsız Dağılım Yasası:</strong> Farklı karakterlerin alelleri, gametlere birbirlerinden bağımsız olarak dağılır.</li><li><strong>9:3:3:1 Oranı:</strong> İki karakter için de heterozigot ebeveynlerin (örn: SsDd x SsDd) çaprazlanmasıyla oluşan klasik fenotip oranıdır.</li></ul></div><h3>1. Karakter</h3><div class="input-bolumu"><div class="input-grup"><label for="di_dominantAllele1">Baskın Alel</label><input type="text" id="di_dominantAllele1" value="S" maxlength="1"></div><div class="input-grup"><label for="di_dominantPhenotype1">Baskın Fenotip</label><input type="text" id="di_dominantPhenotype1" value="Sarı"></div><div class="input-grup"><label for="di_recessiveAllele1">Çekinik Alel</label><input type="text" id="di_recessiveAllele1" value="s" maxlength="1"></div><div class="input-grup"><label for="di_recessivePhenotype1">Çekinik Fenotip</label><input type="text" id="di_recessivePhenotype1" value="Yeşil"></div></div><h3>2. Karakter</h3><div class="input-bolumu"><div class="input-grup"><label for="di_dominantAllele2">Baskın Alel</label><input type="text" id="di_dominantAllele2" value="D" maxlength="1"></div><div class="input-grup"><label for="di_dominantPhenotype2">Baskın Fenotip</label><input type="text" id="di_dominantPhenotype2" value="Düz"></div><div class="input-grup"><label for="di_recessiveAllele2">Çekinik Alel</label><input type="text" id="di_recessiveAllele2" value="d" maxlength="1"></div><div class="input-grup"><label for="di_recessivePhenotype2">Çekinik Fenotip</label><input type="text" id="di_recessivePhenotype2" value="Buruşuk"></div></div><h2>Ebeveyn Genotipleri</h2><div class="input-bolumu"><div class="input-grup"><label for="di_ebeveyn1">1. Ebeveyn</label><input type="text" id="di_ebeveyn1" value="SsDd" maxlength="4"><div class="hata-mesaji" id="di_ebeveyn1_hata"></div></div><div class="input-grup"><label for="di_ebeveyn2">2. Ebeveyn</label><input type="text" id="di_ebeveyn2" value="SsDd" maxlength="4"><div class="hata-mesaji" id="di_ebeveyn2_hata"></div></div></div><button class="hesapla-btn" id="di_hesaplaBtn" onclick="hesaplaDihibrit()">Çaprazla!</button><div id="di_sonucAlani" class="sonuc-alani hidden"></div></div>
+            <div id="kangrubu-app" class="program-container hidden"><h1>Kan Grubu Hesaplayıcı</h1><div class="info-block"><p>Kan grubu kalıtımı, özel durumlar içerir.</p><ul><li><strong class="terim">Çok Alellilik<span class="tooltip-text">Bir karakter için ikiden fazla alel genin bulunması durumu (A, B, 0 alelleri gibi).</span></strong>: ABO sisteminde A, B ve 0 olmak üzere üç alel bulunur.</li><li><strong class="terim">Eş Baskınlık<span class="tooltip-text">İki farklı baskın alelin bir araya geldiğinde ikisinin de etkisini fenotipte göstermesi (A ve B alelleri gibi).</span></strong>: A ve B alelleri bir araya geldiğinde ikisi de etkisini gösterir (AB kan grubu).</li><li><strong>Baskınlık Hiyerarşisi:</strong> A ve B alelleri, 0 aleline baskındır (A=B > 0).</li></ul></div><h2>Ebeveynlerin Kan Grupları</h2><div class="ebeveynler-bolumu"><div class="ebeveyn-karti"><h3>Anne</h3><div class="input-grup"><label for="kan_anne-abo">ABO Grubu</label><select id="kan_anne-abo"><option value="A">A</option><option value="B">B</option><option value="AB">AB</option><option value="O">O</option></select></div><div class="input-grup"><label for="kan_anne-rh">Rh Faktörü</label><select id="kan_anne-rh"><option value="Rh+">Rh (+)</option><option value="Rh-">Rh (-)</option></select></div></div><div class="ebeveyn-karti"><h3>Baba</h3><div class="input-grup"><label for="kan_baba-abo">ABO Grubu</label><select id="kan_baba-abo"><option value="A">A</option><option value="B">B</option><option value="AB">AB</option><option value="O" selected>O</option></select></div><div class="input-grup"><label for="kan_baba-rh">Rh Faktörü</label><select id="kan_baba-rh"><option value="Rh+">Rh (+)</option><option value="Rh-">Rh (-)</option></select></div></div></div><button class="hesapla-btn" id="kan_hesaplaBtn" onclick="hesaplaKanGrubu()">Olasılıkları Hesapla!</button><div id="kan_sonucAlani" class="sonuc-alani hidden"></div></div>
+            <div id="gozrengi-app" class="program-container hidden"><h1>Göz Rengi Hesaplayıcı</h1><div class="info-block"><p><strong>Not:</strong> Bu, göz rengini tek gene indirgeyen <strong>basitleştirilmiş bir eğitim modelidir.</strong> Gerçekte göz rengi poligenik kalıtımla belirlenir.</p></div><div class="color-config"><div class="color-config-group"><label for="goz_dominant-color">Baskın Renk (B)</label><input type="color" id="goz_dominant-color" value="#6A4C39"></div><div class="color-config-group"><label for="goz_recessive-color">Çekinik Renk (b)</label><input type="color" id="goz_recessive-color" value="#5B8DAB"></div></div><h2>Ebeveyn Genotipleri</h2><div class="input-bolumu"><div class="input-grup"><label>1. Ebeveyn</label><div class="genotip-secimi" id="goz_ebeveyn1-secim"><button type="button" class="genotip-btn" data-genotip="BB">BB</button><button type="button" class="genotip-btn secili" data-genotip="Bb">Bb</button><button type="button" class="genotip-btn" data-genotip="bb">bb</button></div></div><div class="input-grup"><label>2. Ebeveyn</label><div class="genotip-secimi" id="goz_ebeveyn2-secim"><button type="button" class="genotip-btn" data-genotip="BB">BB</button><button type="button" class="genotip-btn secili" data-genotip="Bb">Bb</button><button type="button" class="genotip-btn" data-genotip="bb">bb</button></div></div></div><button class="hesapla-btn" id="goz_hesaplaBtn" onclick="hesaplaGozRengi()">Olası Göz Renklerini Hesapla</button><div id="goz_sonucAlani" class="sonuc-alani hidden"></div></div>
+            <div id="ureme-app" class="program-container hidden"><h1><i class="fas fa-sitemap"></i> Üreme Sistemleri</h1><div class="info-block"><p style="text-align:center;">Detaylı bilgi ve görsel için kartlara tıklayınız.</p></div><div class="reproduction-grid"><div class="reproduction-card" data-title="Bölünerek Üreme" data-img-src="https://www.biyolojihikayesi.com/img/konular/27281hucrebolunmesi.png" data-details="Bölünerek üreme, prokaryot ve bazı tek hücreli ökaryot canlılarda görülen en temel eşeysiz üreme şeklidir. Süreç, canlının belirli bir büyüklüğe ulaşmasıyla başlar. Önce halkasal <strong>DNA</strong> kendini kopyalar (<strong>replikasyon</strong>). Ardından hücre zarı ve duvarı içeri doğru çökerek <strong>sitoplazmayı</strong> ikiye böler. Sonuç olarak, genetik yapısı birbirinin ve ata canlının tamamen aynısı olan iki yeni hücre oluşur."><img src="https://www.biyolojihikayesi.com/img/konular/27281hucrebolunmesi.png" alt="Bölünerek üreme şeması"><div class="card-content"><h3><i class="fas fa-bacteria"></i>Bölünerek Üreme</h3></div></div><div class="reproduction-card" data-title="Tomurcuklanma" data-img-src="https://www.biyolojihikayesi.com/img/konular/HidradaTomurcuklanma.jpg" data-details="Tomurcuklanma, ana canlının vücudunda <strong>mitoz</strong> bölünmelerle oluşan küçük bir çıkıntının (<strong>tomurcuk</strong>) büyüyerek yeni bir canlıyı meydana getirmesidir. Oluşan yeni canlı, ana canlıya bağlı kalarak bir <strong>koloni</strong> oluşturabilir veya bağımsız bir yaşam sürebilir."><img src="https://www.biyolojihikayesi.com/img/konular/HidradaTomurcuklanma.jpg" alt="Hidrada tomurcuklanma şeması"><div class="card-content"><h3><i class="fas fa-code-branch"></i>Tomurcuklanma</h3></div></div><div class="reproduction-card" data-title="Sporla Üreme" data-img-src="https://www.biyolojihikayesi.com/img/konular/SporlaUreyenEgreltiOtu1.jpg" data-details="Sporla üreme, '<strong>spor</strong>' adı verilen, olumsuz çevre koşullarına dayanıklı, özelleşmiş hücreler aracılığıyla gerçekleşir. Uygun bir ortama düştüklerinde çimlenerek yeni bir canlıyı (<strong>gametofit</strong>) meydana getirirler. Bu üreme şeklinde '<strong>metagenez (döl almaşı)</strong>' görülebilir."><img src="https://www.biyolojihikayesi.com/img/konular/SporlaUreyenEgreltiOtu1.jpg" alt="Eğrelti otu sporla üreme"><div class="card-content"><h3><i class="fas fa-wind"></i>Sporla Üreme</h3></div></div><div class="reproduction-card" data-title="Rejenerasyon" data-img-src="https://www.biyolojihikayesi.com/img/konular/PlanaryadaUreme.jpg" data-details="Rejenerasyon, 'yenilenme' demektir. Üreme sayılabilmesi için, kopan bir parçanın kendini tamamlayarak tam bir birey oluşturması gerekir. Bu yetenek, canlının gelişmişlik düzeyiyle ters orantılıdır. Planarya gibi canlılarda üreme düzeyindeyken, kertenkelenin kuyruğunu onarması <strong>organ düzeyinde onarım</strong> sayılır."><img src="https://www.biyolojihikayesi.com/img/konular/PlanaryadaUreme.jpg" alt="Planarya rejenerasyon"><div class="card-content"><h3><i class="fas fa-recycle"></i>Rejenerasyon</h3></div></div><div class="reproduction-card" data-title="Vejetatif Üreme" data-img-src="https://www.karmabilgi.net/images/cilek-vejetatif-ureme.jpg" data-details="Yüksek yapılı bitkilerin dal, yaprak, kök gibi <strong>vejetatif organlarından</strong> yeni bitkilerin elde edilmesidir. Tarımda kaliteli ürünlerin özelliklerini korumak ve üretimi hızlandırmak için sıkça kullanılır. <strong>Çelikle</strong>, <strong>aşılama</strong> ve <strong>doku kültürü</strong> gibi yöntemleri vardır."><img src="https://www.karmabilgi.net/images/cilek-vejetatif-ureme.jpg" alt="Çilek vejetatif üreme"><div class="card-content"><h3><i class="fas fa-leaf"></i>Vejetatif Üreme</h3></div></div><div class="reproduction-card" data-title="Hayvanlarda Eşeyli Üreme" data-img-src="https://www.biyolojihikayesi.com/img/konular/insandaEseyliUreme.jpg" data-details="Dişi ve erkek bireylerin ürettiği gametlerin (yumurta ve sperm) birleşmesi (<strong>döllenme</strong>) ile başlar. Oluşan <strong>zigot (2n)</strong>, mitoz bölünmelerle gelişerek <strong>embriyoyu</strong> oluşturur. Bu üreme şekli, mayoz ve döllenme sayesinde <strong>genetik çeşitliliği</strong> en üst düzeye çıkarır."><img src="https://www.biyolojihikayesi.com/img/konular/insandaEseyliUreme.jpg" alt="İnsanda eşeyli üreme"><div class="card-content"><h3><i class="fas fa-venus-mars"></i>Hayvanlarda Eşeyli Üreme</h3></div></div><div class="reproduction-card" data-title="Bitkilerde Eşeyli Üreme" data-img-src="https://www.biyolojihikayesi.com/img/konular/CicekliBitkilerdeEseyliUreme.jpg" data-details="Çiçekli bitkilerde üreme organı çiçektir. Erkek organda üretilen <strong>polenler</strong>, dişi organa taşınır (<strong>tozlaşma</strong>). Polen yumurtalığa ulaşıp yumurtayı döller. Bu '<strong>çifte döllenme</strong>' sonucu tohum taslağı <strong>tohuma</strong>, yumurtalık ise <strong>meyveye</strong> dönüşür."><img src="https://www.biyolojihikayesi.com/img/konular/CicekliBitkilerdeEseyliUreme.jpg" alt="Bitkilerde eşeyli üreme"><div class="card-content"><h3><i class="fas fa-fan"></i>Bitkilerde Eşeyli Üreme</h3></div></div></div></div>
+            <div id="beyaz-tahta-app" class="program-container hidden">
+                <div class="tahta-canvas-container">
+                    <canvas class="backgroundCanvas"></canvas>
+                    <canvas class="drawingCanvas"></canvas>
+                </div>
+                <div class="side-panel-container">
+                    <div class="side-panel">
+                        <div class="tool-section"><h4>Kontrol</h4><div class="button-group"><button class="selectTool" class="active" title="Seçim"><span>Seçim</span><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M7.07 12.07l-4.24 4.24c-1.17 1.17-1.17 3.07 0 4.24 1.17 1.17 3.07 1.17 4.24 0l4.24-4.24M18.83 18.83l-4.24-4.24M12.73 4.41l4.24 4.24c1.17 1.17 1.17 3.07 0 4.24-1.17 1.17-3.07 1.17-4.24 0L8.49 8.66"/></svg></button></div></div>
+                        <div class="tool-section"><h4>Renkler</h4><div class="color-palette"><input type="color" id="customColorPicker" value="#000000"><div class="color-swatch" style="background-color: #e74c3c;" data-color="#e74c3c"></div><div class="color-swatch" style="background-color: #3498db;" data-color="#3498db"></div><div class="color-swatch" style="background-color: #2ecc71;" data-color="#2ecc71"></div><div class="color-swatch" style="background-color: #f1c40f;" data-color="#f1c40f"></div><div class="color-swatch" style="background-color: #9b59b6;" data-color="#9b59b6"></div><div class="color-swatch" style="background-color: #34495e;" data-color="#34495e"></div><div class="color-swatch active" style="background-color: #000000;" data-color="#000000"></div></div></div>
+                        <div class="tool-section"><h4>Çizim Araçları</h4><div class="tool-dropdown-container"><div class="tool-dropdown"><button class="dropdown-trigger pensTrigger"><span>Kalem</span><span class="icon pensIcon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M20.7 7.3a3 3 0 0 0-4-4L5 15.1l-1 5 5-1Z"/></svg></span></button><div class="sub-tools pensSubTools"><button data-tool="pen" data-icon='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M20.7 7.3a3 3 0 0 0-4-4L5 15.1l-1 5 5-1Z"/></svg>'><span>Normal</span></button><button data-tool="highlighter" data-icon='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="m16 5-5 5-5-5-5 5 10 10 10-10-5-5zM7 10l5 5M12 15l5-5"/></svg>'><span>Fosforlu</span></button></div></div><div class="tool-dropdown"><button class="dropdown-trigger shapesTrigger"><span>Şekil</span><span class="icon shapesIcon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5z"/></svg></span></button><div class="sub-tools shapesSubTools"><button data-tool="line" data-icon='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/></svg>'><span>Çizgi</span></button><button data-tool="rect" data-icon='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/></svg>'><span>Dikdörtgen</span></button><button data-tool="circle" data-icon='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/></svg>'><span>Elips</span></button><button data-tool="triangle" data-icon='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 22h20L12 2z"/></svg>'><span>Üçgen</span></button></div></div><button class="eraserTool" title="Silgi"><span>Silgi</span><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 7.5l-10 10-5-5 10-10 5 5z"/><path d="M5.5 12.5l5 5"/></svg></button></div></div>
+                        <div class="tool-section"><h4>Ayarlar</h4><div class="tool-dropdown-container"><div class="tool-dropdown"><button class="dropdown-trigger layoutTrigger"><span>Çizgisiz</span><span class="icon layoutIcon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/></svg></span></button><div class="sub-tools layoutSubTools"><button data-layout="blank" data-icon='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/></svg>'><span>Çizgisiz</span></button><button data-layout="lined" data-icon='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 10h16M4 14h16M4 18h16"/></svg>'><span>Düz Çizgili</span></button><button data-layout="grid" data-icon='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3h18v18H3zM8 3v18M16 3v18M3 8h18M3 16h18"/></svg>'><span>Kareli</span></button></div></div><div class="width-controls" style="padding-top: 10px;"><input type="range" class="penWidth" min="1" max="50" value="5"><span class="pen-width-preview"></span></div></div></div>
+                        <div class="tool-section"><h4>İşlemler</h4><div class="button-group"><button class="undoBtn full-width" title="Geri Al"><span>Geri Al</span><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v6h6"/><path d="M21 12A9 9 0 0 0 6 5.3L3 9"/></svg></button><button class="uploadBtn full-width"><span>Resim Yükle</span><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg></button><input type="file" class="imageLoader" accept="image/*" style="display:none;"><button class="saveBtn full-width"><span>Kaydet</span><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg></button><button class="clearBoard full-width"><span>Sayfayı Temizle</span><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></button></div></div>
+                        <div class="tool-section"><h4>Sayfalar</h4><div class="page-controls"><button class="prevPageBtn" title="Önceki Sayfa">«</button><span class="pageIndicator">Sayfa 1 / 1</span><button class="nextPageBtn" title="Sonraki Sayfa">»</button></div><div class="button-group" style="margin-top: 15px;"><button class="addPageBtn full-width">📄 Yeni Sayfa</button><button class="deletePageBtn full-width" style="color: #e74c3c;">🗑️ Sayfayı Sil</button></div></div>
+                    </div>
+                    <div class="panel-toggle-btn">←</div>
+                </div>
+            </div>
+            
+            <div id="kimya-ph-app" class="program-container hidden">
+                <div class="info-section">
+                    <h1>pH Kavramı ve Önemi</h1>
+                    <p>pH, bir çözeltinin asitlik veya bazlık (alkalilik) derecesini belirten bir ölçü birimidir. "pH" terimi, "potansiyel hidrojen" (potential of Hydrogen) anlamına gelir ve çözeltideki hidrojen iyonlarının (H⁺) konsantrasyonunu ifade eder. pH ölçeği, <strong>0 ile 14 arasında</strong> logaritmik bir aralıktır. Bu, pH değerindeki her 1 birimlik değişimin, asitlikte 10 katlık bir değişime karşılık geldiği anlamına gelir.</p>
+                    <h4>Asitler, Bazlar ve Nötr Durum</h4>
+                    <p>Sulu bir çözeltideki hidrojen iyonu (H⁺) ve hidroksit iyonu (OH⁻) konsantrasyonları, o çözeltinin karakterini belirler.</p>
+                    <ul><li><strong>Asidik Çözeltiler:</strong> pH değeri <strong>0 ile 7 arasındadır</strong>.</li><li><strong>Nötr Çözeltiler:</strong> pH değeri tam olarak <strong>7'dir</strong>.</li><li><strong>Bazik (Alkali) Çözeltiler:</strong> pH değeri <strong>7 ile 14 arasındadır</strong>.</li></ul>
+                    <h4>pH ve pOH Formülleri</h4>
+                    <p>pH ve pOH, matematiksel olarak şu formüllerle ifade edilir: <code>pH = -log[H⁺]</code> ve <code>pOH = -log[OH⁻]</code>. 25°C'de bu iki değer arasında basit bir ilişki vardır: <code>pH + pOH = 14</code>.</p>
+                    <h4>Kimyasal İndikatörler</h4>
+                    <p>Bu simülasyonda da kullanabileceğiniz gibi, <strong>indikatörler</strong> bir çözeltinin pH değerine göre renk değiştiren kimyasal maddelerdir.</p>
+                </div>
+                <div class="lab-container">
+                    <div class="control-panel">
+                        <div class="control-header"><h2>Kontrol Paneli</h2></div>
+                        <div class="control-group">
+                            <h3>Genel Durum</h3>
+                            <div class="ph-poh-grid">
+                                <div class="display-box" id="phDisplay"><label>pH Değeri</label><div class="value">7.00</div></div>
+                                <div class="display-box" id="pohDisplay"><label>pOH Değeri</label><div class="value">7.00</div></div>
+                            </div>
+                            <label for="phSlider">Manuel pH Ayarı</label>
+                            <input type="range" id="phSlider" min="0" max="14" step="0.01" value="7.00">
+                        </div>
+                        <div class="control-group">
+                             <h3>Analiz Araçları</h3>
+                             <div>
+                                <label for="substanceSelect">Hazır Madde Seç:</label>
+                                <select id="substanceSelect"><option value="-1">-- Madde Seç --</option></select>
+                             </div>
+                             <div style="margin-top: 15px;">
+                                <label for="indicatorSelect">Kimyasal İndikatör:</label>
+                                <select id="indicatorSelect"><option value="none">İndikatör Yok</option><option value="universal">Evrensel İndikatör</option><option value="litmus">Turnusol</option><option value="phenolphthalein">Fenolftalein</option><option value="bromothymol_blue">Bromotimol Mavisi</option><option value="methyl_orange">Metil Oranj</option></select>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="visual-area">
+                        <div class="control-group">
+                             <h3>Deney Alanı</h3>
+                             <div class="titration-setup" id="titrationSetup">
+                                <div class="burette-container acid" id="acidBurette" title="Asit Ekle (-0.1 pH)"><div class="burette-body"></div><div class="burette-tip"></div><div class="burette-label">ASİT</div></div>
+                                 <div class="burette-container base" id="baseBurette" title="Baz Ekle (+0.1 pH)"><div class="burette-body"></div><div class="burette-tip"></div><div class="burette-label">BAZ</div></div>
+                                <div class="beaker-display">
+                                    <div class="main-beaker">
+                                        <div class="beaker-glass"><div class="liquid" id="liquid"></div><div class="ions-container" id="ionsContainer"></div></div>
+                                        <div class="beaker-ph-label" id="beakerPhLabel">7.0</div>
+                                    </div>
+                                    <div id="ion-count-display"></div>
+                                </div>
+                             </div>
+                             <div><button id="resetBtn">Deneyi Sıfırla</button></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <footer class="main-footer"><p class="closing-message">İyi Dersler 😊</p><p style="color: var(--muted-text-color);">&copy; 2025 Muhammet Gölpınar</p></footer>
+        </main>
+    </div>
+    <div id="detailModal" class="modal"><div class="modal-content"><span class="close-btn">&times;</span><h2 id="modal-title"></h2><img id="modal-image" src="" alt="Detaylı Üreme Şeması"><p id="modal-details"></p></div></div>
+    <button onclick="topFunction()" id="toTopBtn" title="Yukarı çık"><i class="fas fa-arrow-up"></i></button>
+
+    <script>
+    // --- BİRLEŞTİRİLMİŞ JAVASCRIPT ---
+    let isWhiteboardInitialized = false;
+    let isPHSimulatorInitialized = false;
+
+    // --- BEYAZ TAHTA UYGULAMASI ---
+    function initWhiteboard() {
+        const tahtaContainer = document.querySelector('#beyaz-tahta-app');
+        const backgroundCanvas = tahtaContainer.querySelector('.backgroundCanvas');
+        const drawingCanvas = tahtaContainer.querySelector('.drawingCanvas');
+        const bgCtx = backgroundCanvas.getContext('2d');
+        const drawCtx = drawingCanvas.getContext('2d');
+        const penWidthInput = tahtaContainer.querySelector('.penWidth'); 
+        const penWidthPreview = tahtaContainer.querySelector('.pen-width-preview');
+        const customColorPicker = tahtaContainer.querySelector('#customColorPicker'); 
+        const colorSwatches = tahtaContainer.querySelectorAll('.color-swatch');
+        const undoBtn = tahtaContainer.querySelector('.undoBtn'); 
+        const clearBoardBtn = tahtaContainer.querySelector('.clearBoard');
+        const saveBtn = tahtaContainer.querySelector('.saveBtn'); 
+        const uploadBtn = tahtaContainer.querySelector('.uploadBtn');
+        const imageLoader = tahtaContainer.querySelector('.imageLoader'); 
+        const sidePanelContainer = tahtaContainer.querySelector('.side-panel-container');
+        const togglePanelBtn = tahtaContainer.querySelector('.panel-toggle-btn');
+        const pensTrigger = tahtaContainer.querySelector('.pensTrigger'); 
+        const shapesTrigger = tahtaContainer.querySelector('.shapesTrigger');
+        const pensSubTools = tahtaContainer.querySelector('.pensSubTools'); 
+        const shapesSubTools = tahtaContainer.querySelector('.shapesSubTools');
+        const allSubToolButtons = tahtaContainer.querySelectorAll('.sub-tools button[data-tool]');
+        const topLevelTools = tahtaContainer.querySelectorAll('.selectTool, .eraserTool');
+        const prevPageBtn = tahtaContainer.querySelector('.prevPageBtn'); 
+        const nextPageBtn = tahtaContainer.querySelector('.nextPageBtn');
+        const addPageBtn = tahtaContainer.querySelector('.addPageBtn'); 
+        const deletePageBtn = tahtaContainer.querySelector('.deletePageBtn');
+        const pageIndicator = tahtaContainer.querySelector('.pageIndicator');
+        const pensIcon = tahtaContainer.querySelector('.pensIcon'); 
+        const shapesIcon = tahtaContainer.querySelector('.shapesIcon');
+        const layoutTrigger = tahtaContainer.querySelector('.layoutTrigger');
+        const layoutSubTools = tahtaContainer.querySelector('.layoutSubTools');
+        const layoutIcon = tahtaContainer.querySelector('.layoutIcon');
+        const allLayoutButtons = tahtaContainer.querySelectorAll('button[data-layout]');
+        let isDrawing = false, isShiftDown = false;
+        let activeTool = 'select';
+        let currentColor = '#000000'; 
+        let startX, startY; 
+        let pages = []; 
+        let currentPageIndex = 0;
+        const resizeCanvases = () => { const container = tahtaContainer.querySelector('.tahta-canvas-container'); const width = container.offsetWidth; const height = container.offsetHeight; backgroundCanvas.width = width; backgroundCanvas.height = height; drawingCanvas.width = width; drawingCanvas.height = height; redrawAll(); };
+        const getPos = e => { const rect = drawingCanvas.getBoundingClientRect(); const clientX = e.touches ? e.touches[0].clientX : e.clientX; const clientY = e.touches ? e.touches[0].clientY : e.clientY; return { x: clientX - rect.left, y: clientY - rect.top }; };
+        const startDrawing = e => { if (activeTool === 'select' || e.target.closest('.side-panel-container')) return; e.preventDefault(); isDrawing = true; const pos = getPos(e); startX = pos.x; startY = pos.y; saveState(); if (activeTool === 'eraser') { drawCtx.globalCompositeOperation = 'destination-out'; } else { drawCtx.globalCompositeOperation = 'source-over'; } drawCtx.beginPath(); drawCtx.moveTo(startX, startY); drawCtx.lineCap = 'round'; drawCtx.lineJoin = 'round'; };
+        const draw = e => { if (!isDrawing) return; e.preventDefault(); const pos = getPos(e); const isShapeTool = ['line', 'rect', 'circle', 'triangle'].includes(activeTool); if (isShapeTool) { redrawDrawingCanvas(); } drawCtx.strokeStyle = currentColor; drawCtx.lineWidth = penWidthInput.value; drawCtx.globalAlpha = activeTool === 'highlighter' ? 0.3 : 1.0; if (isShapeTool) { let finalPos = { ...pos }; if (isShiftDown) { if (activeTool === 'line') { const dx = Math.abs(pos.x - startX); const dy = Math.abs(pos.y - startY); if (dx > dy) { finalPos.y = startY; } else { finalPos.x = startX; } } else if (activeTool === 'rect' || activeTool === 'circle') { let side = Math.max(Math.abs(pos.x - startX), Math.abs(pos.y - startY)); finalPos.x = startX + side * Math.sign(pos.x - startX); finalPos.y = startY + side * Math.sign(pos.y - startY); } } drawShape(finalPos.x, finalPos.y); } else { drawCtx.lineTo(pos.x, pos.y); drawCtx.stroke(); } };
+        const stopDrawing = () => { if (!isDrawing) return; isDrawing = false; drawCtx.globalAlpha = 1.0; drawCtx.closePath(); saveState(); };
+        const drawShape = (x2, y2) => { drawCtx.beginPath(); switch (activeTool) { case 'line': drawCtx.moveTo(startX, startY); drawCtx.lineTo(x2, y2); break; case 'rect': drawCtx.rect(startX, startY, x2 - startX, y2 - startY); break; case 'circle': const rX=Math.abs(x2-startX)/2,rY=Math.abs(y2-startY)/2,cX=(startX+x2)/2,cY=(startY+y2)/2; drawCtx.ellipse(cX,cY,rX,rY,0,0,2*Math.PI); break; case 'triangle': drawCtx.moveTo((startX+x2)/2,startY); drawCtx.lineTo(startX,y2); drawCtx.lineTo(x2,y2); drawCtx.closePath(); break; } drawCtx.stroke(); };
+        const createNewPage = () => ({ history: [], layout: 'blank' });
+        const initializePages = () => { pages = [createNewPage()]; currentPageIndex = 0; saveInitialState(); updatePageUI(); };
+        const saveInitialState = () => { pages[currentPageIndex].history = []; redrawAll(); saveState(true); };
+        const saveState = (force = false) => { if (!force && !isDrawing) return; const history = pages[currentPageIndex].history; if (history.length > 50) history.shift(); history.push(drawCtx.getImageData(0, 0, drawingCanvas.width, drawingCanvas.height)); updatePageUI(); };
+        const undoLast = () => { const history = pages[currentPageIndex].history; if (history.length <= 1) return; history.pop(); redrawDrawingCanvas(); updatePageUI(); };
+        const redrawAll = () => { const page = pages[currentPageIndex]; if (!page) return; drawBackground(page.layout); redrawDrawingCanvas(); };
+        const redrawDrawingCanvas = () => { const page = pages[currentPageIndex]; drawCtx.clearRect(0, 0, drawingCanvas.width, drawingCanvas.height); const lastState = page.history.length > 0 ? page.history[page.history.length - 1] : null; if (lastState) { drawCtx.putImageData(lastState, 0, 0); } };
+        const drawBackground = (layout) => { const boardColor = '#e9eef2'; bgCtx.clearRect(0, 0, backgroundCanvas.width, backgroundCanvas.height); bgCtx.fillStyle = boardColor; bgCtx.fillRect(0, 0, backgroundCanvas.width, backgroundCanvas.height); if (layout === 'blank') return; bgCtx.strokeStyle = '#bdc3c7'; const spacing = 20; bgCtx.lineWidth = 1; bgCtx.beginPath(); if (layout === 'lined' || layout === 'grid') { for (let y = spacing; y < backgroundCanvas.height; y += spacing) { bgCtx.moveTo(0, y + 0.5); bgCtx.lineTo(backgroundCanvas.width, y + 0.5); } } if (layout === 'grid') { for (let x = spacing; x < backgroundCanvas.width; x += spacing) { bgCtx.moveTo(x + 0.5, 0); bgCtx.lineTo(x + 0.5, backgroundCanvas.height); } } bgCtx.stroke(); };
+        const switchPage = (newIndex) => { if (newIndex < 0 || newIndex >= pages.length) return; currentPageIndex = newIndex; redrawAll(); updatePageUI(); };
+        const addPage = () => { pages.splice(currentPageIndex + 1, 0, createNewPage()); switchPage(currentPageIndex + 1); };
+        const deletePage = () => { if (pages.length <= 1) return; pages.splice(currentPageIndex, 1); if (currentPageIndex >= pages.length) { currentPageIndex = pages.length - 1; } switchPage(currentPageIndex); };
+        const updatePageUI = () => { pageIndicator.textContent = `Sayfa ${currentPageIndex + 1}/${pages.length}`; prevPageBtn.disabled = currentPageIndex === 0; nextPageBtn.disabled = currentPageIndex === pages.length - 1; undoBtn.disabled = pages[currentPageIndex]?.history.length <= 1; deletePageBtn.disabled = pages.length <= 1; updateLayoutUI(); };
+        const updateActiveTool = (newTool) => { activeTool = newTool; tahtaContainer.querySelectorAll('.tool-section button.active').forEach(b => b.classList.remove('active')); const newActiveBtn = tahtaContainer.querySelector(`[data-tool="${newTool}"]`) || tahtaContainer.querySelector(`.${newTool}Tool`); if(newActiveBtn) { newActiveBtn.classList.add('active'); const parentDropdown = newActiveBtn.closest('.tool-dropdown'); if (parentDropdown) parentDropdown.querySelector('.dropdown-trigger').classList.add('active'); } drawingCanvas.style.cursor = (activeTool === 'select') ? 'default' : 'crosshair'; };
+        const closeAllSubMenus = () => tahtaContainer.querySelectorAll('.sub-tools.open').forEach(m => m.classList.remove('open'));
+        const updatePenPreview = () => { const size = penWidthInput.value; penWidthPreview.style.height = `${size}px`; penWidthPreview.style.width = `${size}px`; penWidthPreview.style.backgroundColor = currentColor; };
+        const updateColor = (newColor) => { currentColor = newColor; customColorPicker.value = newColor; updatePenPreview(); if (activeTool === 'eraser' || activeTool === 'select') { const penButton = pensSubTools.querySelector('[data-tool="pen"]'); penButton.click(); } };
+        const updateLayoutUI = () => { const pageLayout = pages[currentPageIndex]?.layout || 'blank'; const selectedButton = layoutSubTools.querySelector(`[data-layout="${pageLayout}"]`); if (selectedButton) { layoutTrigger.querySelector('span:first-child').textContent = selectedButton.textContent; layoutIcon.innerHTML = selectedButton.dataset.icon; } };
+        document.addEventListener('click', (e) => { if (e.target.closest('#beyaz-tahta-app') && !e.target.closest('.tool-dropdown')) closeAllSubMenus(); });
+        [pensTrigger, shapesTrigger, layoutTrigger].forEach(trigger => { trigger.addEventListener('click', () => { const subMenu = trigger.nextElementSibling; const isOpen = subMenu.classList.contains('open'); closeAllSubMenus(); if (!isOpen) subMenu.classList.add('open'); }); });
+        allSubToolButtons.forEach(button => { button.addEventListener('click', () => { updateActiveTool(button.dataset.tool); const trigger = button.closest('.tool-dropdown').querySelector('.dropdown-trigger'); trigger.querySelector('span:first-child').textContent = button.textContent; trigger.querySelector('.icon').innerHTML = button.dataset.icon; closeAllSubMenus(); }); });
+        allLayoutButtons.forEach(button => { button.addEventListener('click', () => { const newLayout = button.dataset.layout; const page = pages[currentPageIndex]; if (newLayout && page && page.layout !== newLayout) { page.layout = newLayout; drawBackground(newLayout); updateLayoutUI(); closeAllSubMenus(); } }); });
+        topLevelTools.forEach(button => { button.addEventListener('click', () => { updateActiveTool(button.classList.contains('selectTool') ? 'select' : 'eraser'); tahtaContainer.querySelectorAll('.dropdown-trigger.active').forEach(t => t.classList.remove('active')); }); });
+        customColorPicker.addEventListener('input', e => updateColor(e.target.value));
+        colorSwatches.forEach(swatch => { swatch.addEventListener('click', () => { tahtaContainer.querySelector('.color-swatch.active')?.classList.remove('active'); swatch.classList.add('active'); updateColor(swatch.dataset.color); }); });
+        penWidthInput.addEventListener('input', updatePenPreview);
+        undoBtn.addEventListener('click', undoLast);
+        clearBoardBtn.addEventListener('click', saveInitialState);
+        saveBtn.addEventListener('click', () => { const tempCanvas = document.createElement('canvas'); const tempCtx = tempCanvas.getContext('2d'); tempCanvas.width = drawingCanvas.width; tempCanvas.height = drawingCanvas.height; tempCtx.drawImage(backgroundCanvas, 0, 0); tempCtx.drawImage(drawingCanvas, 0, 0); const link = document.createElement('a'); link.download = `tahta-sayfa-${currentPageIndex+1}.png`; link.href = tempCanvas.toDataURL('image/png'); link.click(); });
+        uploadBtn.addEventListener('click', () => imageLoader.click());
+        imageLoader.addEventListener('change', e => { const file = e.target.files[0]; if (!file) return; const reader = new FileReader(); reader.onload = () => { const img = new Image(); img.onload = () => { drawCtx.drawImage(img, 20, 20); saveState(true); }; img.src = reader.result; }; reader.readAsDataURL(file); e.target.value = null; });
+        prevPageBtn.addEventListener('click', () => switchPage(currentPageIndex - 1));
+        nextPageBtn.addEventListener('click', () => switchPage(currentPageIndex + 1));
+        addPageBtn.addEventListener('click', addPage);
+        deletePageBtn.addEventListener('click', deletePage);
+        window.addEventListener('keydown', e => { if (e.key === 'Shift') isShiftDown = true; });
+        window.addEventListener('keyup', e => { if (e.key === 'Shift') isShiftDown = false; });
+        togglePanelBtn.addEventListener('click', () => { sidePanelContainer.classList.toggle('collapsed'); togglePanelBtn.innerHTML = sidePanelContainer.classList.contains('collapsed') ? '→' : '←'; });
+        drawingCanvas.addEventListener('mousedown', startDrawing); drawingCanvas.addEventListener('mousemove', draw);
+        document.addEventListener('mouseup', stopDrawing);
+        drawingCanvas.addEventListener('mouseout', () => { if(isDrawing) stopDrawing(); });
+        drawingCanvas.addEventListener('touchstart', startDrawing, { passive: false });
+        drawingCanvas.addEventListener('touchmove', draw, { passive: false });
+        document.addEventListener('touchend', stopDrawing);
+        window.addEventListener('resize', resizeCanvases);
+        resizeCanvases(); initializePages(); updateActiveTool('select'); updatePenPreview();
+        isWhiteboardInitialized = true;
+    }
+
+    // --- pH SİMÜLASYONU BAŞLATMA FONKSİYONU ---
+    function initPHSimulator() {
+        const ph_app = document.getElementById('kimya-ph-app');
+        const phSlider = ph_app.querySelector('#phSlider');
+        const phDisplay = ph_app.querySelector('#phDisplay .value');
+        const pohDisplay = ph_app.querySelector('#pohDisplay .value');
+        const indicatorSelect = ph_app.querySelector('#indicatorSelect');
+        const substanceSelect = ph_app.querySelector('#substanceSelect');
+        const liquid = ph_app.querySelector('#liquid');
+        const ionsContainer = ph_app.querySelector('#ionsContainer');
+        const beakerPhLabel = ph_app.querySelector('#beakerPhLabel');
+        const ionCountDisplay = ph_app.querySelector('#ion-count-display');
+        const acidBurette = ph_app.querySelector('#acidBurette');
+        const baseBurette = ph_app.querySelector('#baseBurette');
+        const titrationSetup = ph_app.querySelector('#titrationSetup');
+        const resetBtn = ph_app.querySelector('#resetBtn');
+        let appState = { ph: 7.0, indicator: 'none' };
+        const phInfoData = [ { name: "Pil Asidi", ph: 0.8 }, { name: "Mide Asidi", ph: 1.5 }, { name: "Limon Suyu", ph: 2.4 }, { name: "Sirke", ph: 2.9 }, { name: "Portakal Suyu", ph: 3.5 }, { name: "Siyah Kahve", ph: 5.0 }, { name: "Süt", ph: 6.6 }, { name: "Saf Su", ph: 7.0 }, { name: "Kan", ph: 7.4 }, { name: "Deniz Suyu", ph: 8.0 }, { name: "Kabartma Tozu", ph: 8.5 }, { name: "Sabunlu Su", ph: 10.0 }, { name: "Amonyak", ph: 11.5 }, { name: "Çamaşır Suyu", ph: 12.5 }, { name: "Lavabo Açıcı", ph: 13.5 }];
+        const indicatorData = { 'none': { getColor: (ph) => { const f=Math.abs(ph-7)/7,r=ph<7?231:52,g=ph<7?76:152,b=ph<7?60:219,nR=170,nG=170,nB=170; return `rgb(${Math.round(nR+(r-nR)*f)}, ${Math.round(nG+(g-nG)*f)}, ${Math.round(nB+(b-nB)*f)}, 0.6)`; }}, 'universal': { getColor: (ph) => { if (ph < 3) return 'rgba(211, 47, 47, 0.7)'; if (ph < 5) return 'rgba(245, 127, 23, 0.7)'; if (ph < 6.5) return 'rgba(253, 216, 53, 0.7)'; if (ph < 7.5) return 'rgba(76, 175, 80, 0.7)'; if (ph < 9) return 'rgba(33, 150, 243, 0.7)'; if (ph < 11) return 'rgba(63, 81, 181, 0.7)'; return 'rgba(103, 58, 183, 0.7)'; }}, 'litmus': { getColor: (ph) => { if (ph < 4.5) return 'rgba(255, 110, 110, 0.7)'; if (ph > 8.3) return 'rgba(100, 181, 246, 0.7)'; return 'rgba(186, 104, 200, 0.7)'; }}, 'phenolphthalein': { getColor: (ph) => { if (ph > 8.2 && ph < 12) return 'rgba(236, 64, 122, 0.7)'; return 'rgba(255, 255, 255, 0.1)'; }}, 'bromothymol_blue': { getColor: (ph) => { if (ph < 6.0) return 'rgba(253, 234, 88, 0.7)'; if (ph > 7.6) return 'rgba(32, 142, 209, 0.7)'; return 'rgba(124, 201, 71, 0.7)'; }}, 'methyl_orange': { getColor: (ph) => { if (ph < 3.1) return 'rgba(231, 76, 60, 0.7)'; if (ph > 4.4) return 'rgba(241, 196, 15, 0.7)'; return 'rgba(230, 126, 34, 0.7)'; }} };
+        function updateAll(ph) { ph = Math.max(0, Math.min(14, ph)); appState.ph = ph; phSlider.value = ph; phDisplay.textContent = ph.toFixed(2); pohDisplay.textContent = (14 - ph).toFixed(2); updateBeakerVisualization(ph); }
+        function updateBeakerVisualization(ph) { ionsContainer.innerHTML = ''; const totalIons = 30; const h_ratio = Math.pow(10, -ph); const oh_ratio = Math.pow(10, -(14 - ph)); const total_ratio = h_ratio + oh_ratio; const h_count = Math.round(totalIons * h_ratio / total_ratio); const oh_count = totalIons - h_count; createIons(h_count, 'h-ion', 'H⁺'); createIons(oh_count, 'oh-ion', 'OH⁻'); ionCountDisplay.innerHTML = `<span style="color:#e74c3c">H⁺ Sayısı: ${h_count}</span> | <span style="color:#3498db">OH⁻ Sayısı: ${oh_count}</span>`; beakerPhLabel.textContent = ph.toFixed(1); liquid.style.backgroundColor = indicatorData[appState.indicator].getColor(ph); }
+        function createIons(count, className, text) { for (let i = 0; i < count; i++) { const ion = document.createElement('div'); ion.className = `ion ${className}`; ion.innerHTML = text; ion.style.left = `${Math.random()*90}%`; ion.style.top = `${25+Math.random()*65}%`; ion.style.animationDelay = `${Math.random()*4}s`; ionsContainer.appendChild(ion); } }
+        function animateDrop(type) { const drop = document.createElement('div'); drop.className = 'drop'; drop.style.backgroundColor = type === 'acid' ? '#e74c3c' : '#3498db'; const parentRect = titrationSetup.getBoundingClientRect(); const targetBurette = (type === 'acid') ? acidBurette : baseBurette; const buretteRect = targetBurette.getBoundingClientRect(); const dropWidth = 12; const dropLeft = (buretteRect.left + buretteRect.width / 2) - parentRect.left - (dropWidth / 2); drop.style.left = `${dropLeft}px`; drop.style.animation = `ph-drop-fall 0.7s ease-in forwards`; drop.onanimationend = () => drop.remove(); titrationSetup.appendChild(drop); }
+        function resetExperiment() { substanceSelect.value = "-1"; updateAll(7.0); }
+        function populateSubstanceSelect() { phInfoData.sort((a,b) => a.ph - b.ph).forEach(item => { const option = document.createElement('option'); option.value = item.ph; option.textContent = `${item.name} (pH: ${item.ph})`; substanceSelect.appendChild(option); }); }
+        phSlider.addEventListener('input', (e) => updateAll(parseFloat(e.target.value)));
+        substanceSelect.addEventListener('change', (e) => { const selectedPh = parseFloat(e.target.value); if (selectedPh >= 0) updateAll(selectedPh); });
+        indicatorSelect.addEventListener('change', (e) => { appState.indicator = e.target.value; updateAll(appState.ph); });
+        acidBurette.addEventListener('click', () => { animateDrop('acid'); updateAll(appState.ph - 0.1); });
+        baseBurette.addEventListener('click', () => { animateDrop('base'); updateAll(appState.ph + 0.1); });
+        resetBtn.addEventListener('click', resetExperiment);
+        populateSubstanceSelect();
+        resetExperiment();
+        isPHSimulatorInitialized = true;
+    }
+
+    // --- GENEL PLATFORM KONTROL SCRIPTLERİ ---
+    document.addEventListener('DOMContentLoaded', () => {
+        const welcomeScreen = document.getElementById('welcome-screen');
+        const appLayout = document.getElementById('app-layout');
+        const nameInput = document.getElementById('name-input');
+        const continueBtn = document.getElementById('continue-btn');
+        const nameError = document.getElementById('name-error');
+        const anasayfaKullaniciAdi = document.getElementById('anasayfa-kullanici-adi');
+        const sidebar = document.getElementById('sidebar');
+        const menuToggleBtn = document.getElementById('menu-toggle-btn');
+        const timerContainer = document.getElementById('session-timer-container');
+        let sessionTimerInterval;
+        let startTime;
+        function startSessionTimer() { startTime = new Date(); function updateTimer() { if (!startTime) return; const now = new Date(); const elapsedSeconds = Math.floor((now - startTime) / 1000); const hours = Math.floor(elapsedSeconds / 3600); const minutes = Math.floor((elapsedSeconds % 3600) / 60); const seconds = elapsedSeconds % 60; const pad = (num) => String(num).padStart(2, '0'); const formattedTime = `${pad(hours)}:${pad(minutes)}:${pad(seconds)}`; if(timerContainer) timerContainer.innerHTML = `<i class="fas fa-clock"></i> Oturum Süresi: ${formattedTime}`; } if (sessionTimerInterval) clearInterval(sessionTimerInterval); updateTimer(); sessionTimerInterval = setInterval(updateTimer, 1000); }
+        const showApp = (userName) => { welcomeScreen.style.opacity = '0'; setTimeout(() => { welcomeScreen.classList.add('hidden'); appLayout.classList.remove('hidden'); appLayout.style.animation = 'fadeIn 0.5s ease-in'; if(anasayfaKullaniciAdi) anasayfaKullaniciAdi.textContent = userName; startSessionTimer(); }, 500); };
+        const savedName = sessionStorage.getItem('biyolojiPlatformKullaniciAdi');
+        if (savedName) { welcomeScreen.classList.add('hidden'); appLayout.classList.remove('hidden'); if(anasayfaKullaniciAdi) anasayfaKullaniciAdi.textContent = savedName; startSessionTimer(); }
+        else { appLayout.classList.add('hidden'); }
+        continueBtn.addEventListener('click', () => { const userName = nameInput.value.trim(); if (userName === '') { nameError.textContent = 'Lütfen adınızı ve soyadınızı girin.'; return; } nameError.textContent = ''; sessionStorage.setItem('biyolojiPlatformKullaniciAdi', userName); showApp(userName); });
+        const sidebarNav = document.querySelector('.sidebar-nav');
+        const allPanes = document.querySelectorAll('.program-container');
+        const contentButtons = document.querySelectorAll('.nav-btn[data-target]');
+        sidebarNav.addEventListener('click', (e) => {
+            const button = e.target.closest('.nav-btn');
+            if (!button) return;
+            if (button.classList.contains('menu-toggle')) { const submenu = button.nextElementSibling; button.classList.toggle('open'); submenu.classList.toggle('open'); return; }
+            if (button.hasAttribute('data-target')) {
+                contentButtons.forEach(btn => btn.classList.remove('active'));
+                button.classList.add('active');
+                const targetId = button.dataset.target;
+                allPanes.forEach(pane => { pane.classList.toggle('hidden', pane.id !== targetId); });
+                if (targetId === 'beyaz-tahta-app' && !isWhiteboardInitialized) initWhiteboard();
+                if (targetId === 'kimya-ph-app' && !isPHSimulatorInitialized) initPHSimulator();
+                if (targetId === 'beyaz-tahta-app') setTimeout(() => window.dispatchEvent(new Event('resize')), 50);
+                const parentSubmenu = button.closest('.submenu-container');
+                if (!parentSubmenu) { document.querySelectorAll('.submenu-container.open').forEach(sm => sm.classList.remove('open')); document.querySelectorAll('.menu-toggle.open').forEach(mt => mt.classList.remove('open')); } 
+                else if (!parentSubmenu.classList.contains('open')) { parentSubmenu.classList.add('open'); parentSubmenu.previousElementSibling.classList.add('open'); }
+                if (window.innerWidth <= 992) sidebar.classList.remove('open');
+            }
+        });
+        menuToggleBtn.addEventListener('click', () => sidebar.classList.toggle('open'));
+        const modal = document.getElementById('detailModal'), closeBtn = modal.querySelector('.close-btn');
+        document.querySelectorAll('.reproduction-card').forEach(card => { card.addEventListener('click', function() { modal.querySelector('#modal-title').textContent = this.dataset.title; modal.querySelector('#modal-image').src = this.dataset.imgSrc; modal.querySelector('#modal-details').innerHTML = this.dataset.details; modal.style.display = 'block'; document.body.classList.add('modal-open'); }); });
+        const closeModal = () => { modal.style.display = 'none'; document.body.classList.remove('modal-open'); };
+        closeBtn.onclick = closeModal; window.onclick = e => { if (e.target == modal) closeModal(); };
+        document.querySelectorAll('.genotip-secimi').forEach(container => { container.addEventListener('click', e => { if (e.target.classList.contains('genotip-btn')) { container.querySelectorAll('.genotip-btn').forEach(btn => btn.classList.remove('secili')); e.target.classList.add('secili'); }}); });
+    });
+    const toTopBtn = document.getElementById("toTopBtn"); window.onscroll = () => { toTopBtn.style.display = (document.body.scrollTop > 200 || document.documentElement.scrollTop > 200) ? "block" : "none"; }; function topFunction() { window.scrollTo({top: 0, behavior: 'smooth'}); }
+    const setLoading = (id,isLoading,text='')=>{const btn=document.getElementById(id);if(!btn)return;if(isLoading){btn.disabled=true;btn.dataset.text=btn.textContent;btn.textContent='Hesaplanıyor...'}else{btn.disabled=false;btn.textContent=btn.dataset.text||text;}};
+    const gosterHata = (id,msg)=>{const el=document.getElementById(id);if(el)el.textContent=msg;};
+    const formatlaGenotip=(input,domId,recId)=>{const dom=document.getElementById(domId).value.trim(),rec=document.getElementById(recId).value.trim();if(dom&&rec&&input.value.length===2)input.value=Array.from(input.value).sort((a,b)=>a.toLowerCase()===rec.toLowerCase()?1:-1).join('');};
+    const olusturPunnettKaresi=(e1,e2,dA,rA)=>{const[a1,a2,b1,b2]=[e1[0],e1[1],e2[0],e2[1]];const yavrular=[[a1,b1],[a1,b2],[a2,b1],[a2,b2]].map(g=>g.sort((x,y)=>x.toLowerCase()===rA.toLowerCase()?1:-1).join(''));const sayim=yavrular.reduce((acc,g)=>(acc[g]=(acc[g]||0)+1,acc),{});return{genotipSayilari:sayim,html:`<div class="punnett-karesi mono"><div class="kare-hucre kare-baslik"></div><div class="kare-hucre kare-baslik">${a1}</div><div class="kare-hucre kare-baslik">${a2}</div><div class="kare-hucre kare-baslik">${b1}</div><div class="kare-hucre">${yavrular[0]}</div><div class="kare-hucre">${yavrular[2]}</div><div class="kare-hucre kare-baslik">${b2}</div><div class="kare-hucre">${yavrular[1]}</div><div class="kare-hucre">${yavrular[3]}</div></div>`};};
+    function hesaplaMonohibrit(){const id='mono_hesaplaBtn';setLoading(id,true,'Çaprazla!');const s=document.getElementById('mono_sonucAlani');s.classList.add('hidden');document.getElementById('mono_ebeveyn1_hata').textContent='';document.getElementById('mono_ebeveyn2_hata').textContent='';try{const dA=document.getElementById('mono_dominantAllele').value.trim().toUpperCase(),rA=document.getElementById('mono_recessiveAllele').value.trim().toLowerCase(),dP=document.getElementById('mono_dominantPhenotype').value.trim(),rP=document.getElementById('mono_recessivePhenotype').value.trim(),e1=document.getElementById('mono_ebeveyn1').value,e2=document.getElementById('mono_ebeveyn2').value;if(!e1||!e2||e1.length!==2||e2.length!==2){throw new Error('Geçersiz genotip');}const{genotipSayilari:gS,html}=olusturPunnettKaresi(e1,e2,dA,rA);const fS={[dP]:0,[rP]:0};for(const g in gS){if(g.toUpperCase().includes(dA))fS[dP]+=gS[g];else fS[rP]+=gS[g];}let gH='<ul>';for(const g in gS)gH+=`<li><b>${g}</b>: %${gS[g]/4*100}</li>`;gH+='</ul>';let fH='<ul>';for(const p in fS)if(fS[p]>0)fH+=`<li><b>${p}</b>: %${fS[p]/4*100}</li>`;fH+='</ul>';s.innerHTML=`<h2>Sonuçlar</h2><h3>Punnett Karesi</h3>${html}<h3>Genotip Oranları</h3><div class="sonuc-detay">${gH}</div><h3>Fenotip Oranları</h3><div class="sonuc-detay">${fH}</div>`;s.classList.remove('hidden');}catch(e){console.error(e);}finally{setLoading(id,false,'Çaprazla!');}};
+    function standardizeDihibrit(g,a){const[d1,r1,d2,r2]=a;const a1=Array.from(g).filter(c=>c.toUpperCase()===d1),a2=Array.from(g).filter(c=>c.toUpperCase()===d2);if(a1.length!==2||a2.length!==2)return null;return a1.sort((x,y)=>x.toLowerCase()===r1?1:-1).join('')+a2.sort((x,y)=>x.toLowerCase()===r2?1:-1).join('');}
+    function hesaplaDihibrit(){const id='di_hesaplaBtn';setLoading(id,true,'Çaprazla!');const s=document.getElementById('di_sonucAlani');s.classList.add('hidden');document.getElementById('di_ebeveyn1_hata').textContent='';document.getElementById('di_ebeveyn2_hata').textContent='';try{const a=['di_dominantAllele1','di_recessiveAllele1','di_dominantAllele2','di_recessiveAllele2'].map(id=>document.getElementById(id).value.trim());const p=['di_dominantPhenotype1','di_recessivePhenotype1','di_dominantPhenotype2','di_recessivePhenotype2'].map(id=>document.getElementById(id).value.trim());const e1=standardizeDihibrit(document.getElementById('di_ebeveyn1').value,[a[0].toUpperCase(),a[1].toLowerCase(),a[2].toUpperCase(),a[3].toLowerCase()]),e2=standardizeDihibrit(document.getElementById('di_ebeveyn2').value,[a[0].toUpperCase(),a[1].toLowerCase(),a[2].toUpperCase(),a[3].toLowerCase()]);if(!e1||!e2){gosterHata(!e1?'di_ebeveyn1_hata':'di_ebeveyn2_hata','Geçersiz genotip.');throw new Error();}const g1=[e1[0]+e1[2],e1[0]+e1[3],e1[1]+e1[2],e1[1]+e1[3]],g2=[e2[0]+e2[2],e2[0]+e2[3],e2[1]+e2[2],e2[1]+e2[3]];const yavrular=g2.flatMap(g2=>g1.map(g1=>standardizeDihibrit(g1+g2,[a[0].toUpperCase(),a[1].toLowerCase(),a[2].toUpperCase(),a[3].toLowerCase()])));const gS=yavrular.reduce((acc,g)=>(acc[g]=(acc[g]||0)+1,acc),{});const fS={};p.forEach((p1,i)=>i%2==0&&p.forEach((p2,j)=>j%2==0&&(fS[`${p1}-${p2}`]=0)));for(const g in gS){const c=gS[g],d1=g.toUpperCase().includes(a[0].toUpperCase()),d2=g.toUpperCase().includes(a[2].toUpperCase());if(d1&&d2)fS[`${p[0]}-${p[2]}`]+=c;else if(d1)fS[`${p[0]}-${p[3]}`]+=c;else if(d2)fS[`${p[1]}-${p[2]}`]+=c;else fS[`${p[1]}-${p[3]}`]+=c;}let punnettHTML=`<div class="kare-hucre kare-baslik"></div>`;g1.forEach(g=>punnettHTML+=`<div class="kare-hucre kare-baslik">${g}</div>`);g2.forEach((gamet,i)=>{punnettHTML+=`<div class="kare-hucre kare-baslik">${gamet}</div>`;g1.forEach((_,j)=>punnettHTML+=`<div class="kare-hucre">${yavrular[i*4+j]}</div>`)});let gH='<ul>';Object.keys(gS).sort().forEach(g=>gH+=`<li><b>${g}</b>: %${(gS[g]/16*100).toFixed(2)}</li>`);gH+='</ul>';let fH='<ul>';for(const f in fS)if(fS[f]>0)fH+=`<li><b>${f.replace('-',' - ')}</b>: %${(fS[f]/16*100).toFixed(2)}</li>`;fH+='</ul>';s.innerHTML=`<h2>Sonuçlar</h2><h3>Punnett Karesi</h3><div class="punnett-karesi di">${punnettHTML}</div><h3>Genotip Oranları</h3><div class="sonuc-detay" style="columns:2;">${gH}</div><h3>Fenotip Oranları</h3><div class="sonuc-detay">${fH}</div>`;s.classList.remove('hidden');}catch(e){console.error(e);}finally{setLoading(id,false,'Çaprazla!');}}
+    const kan_aboMap={'A':['AO','AA'],'B':['BO','BB'],'AB':['AB'],'O':['OO']},kan_rhMap={'Rh+':['+-','++'],'Rh-':['--']};function kan_getPheno(abo,rh){let aboP=abo.includes('A')&&abo.includes('B')?'AB':abo.includes('A')?'A':abo.includes('B')?'B':'O';return`${aboP} ${rh.includes('+')?'Rh (+)':'Rh (-)'}`}function kan_cross(g1,g2){const off=[];for(const a1 of g1)for(const a2 of g2)off.push([a1,a2].sort().join(''));return off}function hesaplaKanGrubu(){const id='kan_hesaplaBtn';setLoading(id,true,'Hesapla!');const s=document.getElementById('kan_sonucAlani');s.classList.add('hidden');try{const aAbo=document.getElementById('kan_anne-abo').value,aRh=document.getElementById('kan_anne-rh').value,bAbo=document.getElementById('kan_baba-abo').value,bRh=document.getElementById('kan_baba-rh').value;const outcomes=[];for(const agA of kan_aboMap[aAbo])for(const bgA of kan_aboMap[bAbo]){const offA=kan_cross(agA,bgA);for(const agR of kan_rhMap[aRh])for(const bgR of kan_rhMap[bRh]){const offR=kan_cross(agR,bgR);for(const cA of offA)for(const cR of offR)outcomes.push(kan_getPheno(cA,cR));}} const counts=outcomes.reduce((a,c)=>(a[c]=(a[c]||0)+1,a),{});const total=outcomes.length;let tH='<thead><tr><th>Kan Grubu</th><th>Olasılık (%)</th><th>Oran</th></tr></thead><tbody>';Object.keys(counts).sort().forEach(p=>{const c=counts[p];tH+=`<tr><td>${p}</td><td>${(c/total*100).toFixed(2)}%</td><td>(${c}/${total})</td></tr>`;});tH+='</tbody>';let uH=(aRh==='Rh-'&&bRh==='Rh+')?`<div class="uyari-kutusu"><strong>Uyarı:</strong> Anne Rh(-) ve baba Rh(+) ise, Rh(+) çocukta <strong>kan uyuşmazlığı</strong> riski bulunur.</div>`:'';s.innerHTML=`<h2>Sonuçlar</h2>${uH}<h3>Olasılık Tablosu</h3><div class="sonuc-detay"><table id="kan_sonucTablosu">${tH}</table><p style="font-size:12px;text-align:center; color: var(--muted-text-color);">Hesaplama, ebeveynlerin genotiplerinin (örn: A için AA/AO) eşit olasılıklı olduğu varsayılarak yapılmıştır.</p></div>`;s.classList.remove('hidden');}catch(e){console.error(e);}finally{setLoading(id,false,'Olasılıkları Hesapla!');}}
+    function hesaplaGozRengi(){const id='goz_hesaplaBtn';setLoading(id,true,'Hesapla!');const s=document.getElementById('goz_sonucAlani');s.classList.add('hidden');try {const e1=document.querySelector('#goz_ebeveyn1-secim .secili').dataset.genotip;const e2=document.querySelector('#goz_ebeveyn2-secim .secili').dataset.genotip;const dC=document.getElementById('goz_dominant-color').value;const rC=document.getElementById('goz_recessive-color').value;const {genotipSayilari:gS,html} = olusturPunnettKaresi(e1,e2,'B','b');const fS={'Baskın Renk':0,'Çekinik Renk':0};for(const g in gS){if(g.includes('B')) fS['Baskın Renk']+=gS[g];else fS['Çekinik Renk']+=gS[g];}let gH='<ul>';for(const g in gS)gH+=`<li><b>${g}</b>: %${gS[g]/4*100}</li>`;gH+='</ul>';let fH='<div class="fenotip-container">';for(const renk in fS) {if(fS[renk] > 0) {const colorValue = (renk === 'Baskın Renk') ? dC : rC;fH += `<div class="fenotip-item"><div class="eye"><div class="iris" style="background-color: ${colorValue};"><div class="pupil"></div></div></div><div><b>%${(fS[renk]/4*100).toFixed(0)}</b> ihtimalle <b>${renk}</b></div></div>`;}}fH += '</div>';s.innerHTML=`<h2>Sonuçlar</h2><h3>Punnett Karesi</h3>${html}<h3>Olası Genotip Oranları</h3><div class="sonuc-detay">${gH}</div><h3>Olası Fenotip Oranları</h3><div class="sonuc-detay">${fH}</div>`;s.classList.remove('hidden');} catch(e) {console.error(e);} finally {setLoading(id,false,'Olası Göz Renklerini Hesapla!');}}
+    </script>
+</body>
+</html>
